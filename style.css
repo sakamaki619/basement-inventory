@@ -1,0 +1,44 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+}
+
+header {
+  background: #4a2c2a;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+
+table {
+  width: 95%;
+  margin: 20px auto;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: #eee;
+}
+
+.ok {
+  color: green;
+  font-weight: bold;
+}
+
+.low {
+  color: orange;
+  font-weight: bold;
+}
+
+.os {
+  color: red;
+  font-weight: bold;
+}

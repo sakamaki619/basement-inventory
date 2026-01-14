@@ -1,6 +1,6 @@
 const inventory = [
   { item: "FCR", qty: 24000 },
-  { item: "TRAD", qty: 0 },
+  { item: "TRAD", qty: 30000 },              // UPDATED
   { item: "Freeze Mix", qty: 78000 },
   { item: "Green Tea Mix", qty: 0 },
   { item: "Green Tea Paste", qty: 200 },
@@ -10,7 +10,7 @@ const inventory = [
   { item: "Ricoa / Cocoa Powder", qty: 0 },
   { item: "OREO (pcs)", qty: 1248 },
   { item: "Brown Sugar", qty: 0 },
-  { item: "Refined Sugar", qty: 0 },
+  { item: "Refined Sugar", qty: 80000 },     // UPDATED
 
   { item: "Jelly Powder - Lychee", qty: 10000 },
   { item: "Jelly Powder - Red", qty: 10000 },
@@ -44,13 +44,14 @@ const inventory = [
 
   { item: "Paper Straw Big", qty: 4000 },
   { item: "Paper Straw Small", qty: 8100 },
+  { item: "Red Straw Big", qty: 7000 },      // NEW
   { item: "Coffee Sleeves", qty: 2600 },
 
   { item: "Dome Lid 12oz", qty: 6000 },
-  { item: "Dome Lid 16/20oz", qty: 16000 },
+  { item: "Dome Lid 12/16oz", qty: 1000 },   // NEW
 
   { item: "Plastic Cup 12oz", qty: 8000 },
-  { item: "Plastic Cup 16oz", qty: 0 },
+  { item: "Plastic Cup 16oz", qty: 4000 },   // UPDATED
   { item: "Plastic Cup 20oz", qty: 13000 },
 
   { item: "T.O Single Plastic", qty: 2400 },

@@ -1,78 +1,155 @@
-const inventory = [
-  { item: "FCR", qty: 24000 },
-  { item: "TRAD", qty: 30000 },              // UPDATED
-  { item: "Freeze Mix", qty: 78000 },
-  { item: "Green Tea Mix", qty: 0 },
-  { item: "Green Tea Paste", qty: 200 },
+// Sample inventory data
+const inventoryData = {
+    sauce: 42,
+    syrup: 35,
+    hotCups: 120,
+    coldCups: 95,
+    hotLids: 110,
+    domeLids: 85,
+    lastUpdated: new Date().toLocaleString()
+};
 
-  { item: "Chickpea", qty: 10800 },
-  { item: "Chocolate Chips Mini", qty: 700 },
-  { item: "Ricoa / Cocoa Powder", qty: 0 },
-  { item: "OREO (pcs)", qty: 1248 },
-  { item: "Brown Sugar", qty: 0 },
-  { item: "Refined Sugar", qty: 80000 },     // UPDATED
+// DOM Elements
+const dashboard = document.getElementById('dashboard');
+const authModalTrigger = document.getElementById('auth-modal-trigger');
+const inventoryTableBody = document.getElementById('inventory-table-body');
 
-  { item: "Jelly Powder - Lychee", qty: 10000 },
-  { item: "Jelly Powder - Red", qty: 10000 },
-  { item: "Jelly Powder - White", qty: 35000 },
-
-  { item: "Jolly", qty: 17480 },
-  { item: "Peach Halves", qty: 0 },
-
-  { item: "Condensed Milk", qty: 214200 },
-  { item: "Fresh Milk", qty: 342000 },
-
-  { item: "Caramel Sauce", qty: 24000 },
-  { item: "Chocolate Sauce", qty: 68000 },
-
-  { item: "Syrup - Almond", qty: 0 },
-  { item: "Syrup - Hazelnut", qty: 9000 },
-  { item: "Syrup - Lemongrass", qty: 0 },
-  { item: "Syrup - Lychee", qty: 86000 },
-  { item: "Syrup - Peach", qty: 96000 },
-
-  { item: "Tea Bags - Oolong", qty: 8450 },
-  { item: "Tea Bags - Peach", qty: 14400 },
-  { item: "Tea Bags - Red", qty: 23150 },
-
-  { item: "Hot Lid 8oz", qty: 6300 },
-  { item: "Hot Lid 12/16oz", qty: 13000 },
-
-  { item: "Hot Cup 8oz", qty: 5800 },
-  { item: "Hot Cup 12oz", qty: 7000 },
-  { item: "Hot Cup 16oz", qty: 4500 },
-
-  { item: "Paper Straw Big", qty: 4000 },
-  { item: "Paper Straw Small", qty: 8100 },
-  { item: "Red Straw Big", qty: 7000 },      // NEW
-  { item: "Coffee Sleeves", qty: 2600 },
-
-  { item: "Dome Lid 12oz", qty: 6000 },
-  { item: "Dome Lid 12/16oz", qty: 1000 },   // NEW
-
-  { item: "Plastic Cup 12oz", qty: 8000 },
-  { item: "Plastic Cup 16oz", qty: 4000 },   // UPDATED
-  { item: "Plastic Cup 20oz", qty: 13000 },
-
-  { item: "T.O Single Plastic", qty: 2400 },
-  { item: "T.O Double Plastic", qty: 0 }
-];
-
-function getStatus(qty) {
-  if (qty === 0) return { text: "OS", class: "os" };
-  if (qty <= 5000) return { text: "LOW", class: "low" };
-  return { text: "OK", class: "ok" };
+// Check authentication status
+function checkAuth() {
+    const isAuthenticated = localStorage.getItem('authenticated') === 'true';
+    const isAdmin = localStorage.getItem('admin') === 'true';
+    
+    if (isAuthenticated) {
+        dashboard.classList.remove('hidden');
+        initializeDashboard();
+    } else {
+        authModalTrigger.click();
+    }
 }
 
-const table = document.getElementById("inventoryTable");
+// Initialize dashboard
+function initializeDashboard() {
+    // Update summary counts
+    document.getElementById('sauce-count').textContent = inventoryData.sauce;
+    document.getElementById('syrup-count').textContent = inventoryData.syrup;
+    document.getElementById('hot-cups-count').textContent = inventoryData.hotCups;
+    document.getElementById('cold-cups-count').textContent = inventoryData.coldCups;
+    
+    // Create charts
+    createCharts();
+    
+    // Populate inventory table
+    populateInventoryTable();
+}
 
-inventory.forEach(i => {
-  const status = getStatus(i.qty);
-  table.innerHTML += `
-    <tr>
-      <td>${i.item}</td>
-      <td>${i.qty}</td>
-      <td class="${status.class}">${status.text}</td>
-    </tr>
-  `;
+// Create charts
+function createCharts() {
+    // Sauce & Syrup Chart
+    const sauceSyrupCtx = document.getElementById('sauce-syrup-chart').getContext('2d');
+    new Chart(sauceSyrupCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Sauce', 'Syrup'],
+            datasets: [{
+                label: 'Quantity',
+                data: [inventoryData.sauce, inventoryData.syrup],
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.7)',
+                    'rgba(16, 185, 129, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(59, 130, 246, 1)',
+                    'rgba(16, 185, 129, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // Cups & Lids Chart
+    const cupsLidsCtx = document.getElementById('cups-lids-chart').getContext('2d');
+    new Chart(cupsLidsCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Hot Cups', 'Cold Cups', 'Hot Lids', 'Dome Lids'],
+            datasets: [{
+                label: 'Quantity',
+                data: [
+                    inventoryData.hotCups, 
+                    inventoryData.coldCups, 
+                    inventoryData.hotLids, 
+                    inventoryData.domeLids
+                ],
+                backgroundColor: [
+                    'rgba(234, 179, 8, 0.7)',
+                    'rgba(168, 85, 247, 0.7)',
+                    'rgba(239, 68, 68, 0.7)',
+                    'rgba(6, 182, 212, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(234, 179, 8, 1)',
+                    'rgba(168, 85, 247, 1)',
+                    'rgba(239, 68, 68, 1)',
+                    'rgba(6, 182, 212, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Populate inventory table
+function populateInventoryTable() {
+    const items = [
+        { name: 'Sauce', quantity: inventoryData.sauce, lastUpdated: inventoryData.lastUpdated, status: inventoryData.sauce < 20 ? 'Low' : 'Good' },
+        { name: 'Syrup', quantity: inventoryData.syrup, lastUpdated: inventoryData.lastUpdated, status: inventoryData.syrup < 15 ? 'Low' : 'Good' },
+        { name: 'Hot Cups', quantity: inventoryData.hotCups, lastUpdated: inventoryData.lastUpdated, status: inventoryData.hotCups < 50 ? 'Low' : 'Good' },
+        { name: 'Cold Cups', quantity: inventoryData.coldCups, lastUpdated: inventoryData.lastUpdated, status: inventoryData.coldCups < 50 ? 'Low' : 'Good' },
+        { name: 'Hot Lids', quantity: inventoryData.hotLids, lastUpdated: inventoryData.lastUpdated, status: inventoryData.hotLids < 50 ? 'Low' : 'Good' },
+        { name: 'Dome Lids', quantity: inventoryData.domeLids, lastUpdated: inventoryData.lastUpdated, status: inventoryData.domeLids < 50 ? 'Low' : 'Good' }
+    ];
+    
+    inventoryTableBody.innerHTML = '';
+    
+    items.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.name}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.quantity}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.lastUpdated}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${item.status === 'Good' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                    ${item.status}
+                </span>
+            </td>
+        `;
+        inventoryTableBody.appendChild(row);
+    });
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    checkAuth();
+    
+    // Listen for auth success event
+    document.addEventListener('auth-success', () => {
+        dashboard.classList.remove('hidden');
+        initializeDashboard();
+    });
 });
